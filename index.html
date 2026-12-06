@@ -1,6 +1,21 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><style>html img,html video,html canvas{height:revert-layer}</style>
+<head><style>html img,html video,html canvas{height:revert-layer}.tour{padding:0;position:relative;background:var(--bg)}
+.tour-track{height:420vh;position:relative}
+.tour-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
+.tour-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tour-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(21,8,41,.78) 0%,rgba(21,8,41,0) 32%,rgba(21,8,41,0) 52%,rgba(21,8,41,.86) 100%)}
+.tour-copy{position:absolute;inset-inline:0;top:0;padding:clamp(76px,11vh,120px) 20px 0;text-align:center;max-width:760px;margin:0 auto}
+.tour-copy h2{font-size:clamp(28px,5vw,46px);font-weight:700;margin:6px 0 0;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+.tour-cap{position:absolute;left:0;right:0;bottom:clamp(54px,9vh,84px);margin:0 auto;max-width:640px;padding:0 20px;height:3.4em;font-size:clamp(16px,2.3vw,20px);font-weight:500;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+.tc{position:absolute;inset-inline:0;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s;padding:0 20px;text-align:center}
+.tc.on{opacity:1;transform:none}
+.tour-hint{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:13px;color:var(--gold-l);letter-spacing:.3px;transition:opacity .4s}
+.tour-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}
+.tour-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-l))}
+@media(max-width:640px){.tour-track{height:360vh}}
+@media (prefers-reduced-motion:reduce){.tour-track{height:auto}.tour-stage{position:relative;height:70vh}}
+</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -252,6 +267,26 @@ footer{border-top:1px solid var(--stroke);background:rgba(10,3,24,.6);backdrop-f
 </section>
 
 <!-- SERVICES -->
+<section class="tour" id="tour" aria-label="Cabin tour">
+  <div class="tour-track">
+    <div class="tour-stage">
+      <canvas id="tourCanvas" width="960" height="540"></canvas>
+      <div class="tour-shade"></div>
+      <div class="tour-copy">
+        <span class="eyebrow" data-ar="جولة داخل المصعد" data-en="INSIDE THE CABIN">جولة داخل المصعد</span>
+        <h2><span data-ar="ادخل إلى " data-en="Step Inside a ">ادخل إلى </span><span class="kw" data-ar="كابينة فاخرة" data-en="Premium Cabin">كابينة فاخرة</span></h2>
+      </div>
+        <p class="tour-cap" id="tourCap">
+          <span class="tc on" data-ar="زجاج بانورامي يمنحك إطلالة كاملة على المكان." data-en="Panoramic glass with a full view of the space.">زجاج بانورامي يمنحك إطلالة كاملة على المكان.</span>
+          <span class="tc" data-ar="لوحة تحكم أنيقة بإضاءة هادئة وأزرار واضحة." data-en="An elegant control panel with soft lighting and clear buttons.">لوحة تحكم أنيقة بإضاءة هادئة وأزرار واضحة.</span>
+          <span class="tc" data-ar="سقف مضيء وتشطيبات من الستانلس الذهبي والرخام." data-en="An illuminated ceiling with gold stainless finishes and marble.">سقف مضيء وتشطيبات من الستانلس الذهبي والرخام.</span>
+        </p>
+      <div class="tour-hint" id="tourHint" data-ar="مرّر للأسفل لتتجوّل" data-en="Scroll to look around">مرّر للأسفل لتتجوّل</div>
+      <div class="tour-bar"><i id="tourBar"></i></div>
+    </div>
+  </div>
+</section>
+
 <section id="services">
   <div class="wrap">
     <div class="sec-head reveal in">
@@ -446,9 +481,36 @@ footer{border-top:1px solid var(--stroke);background:rgba(10,3,24,.6);backdrop-f
 
 
 
-</body>
+<script>(function(){
+  var N=53, cv=document.getElementById('tourCanvas'); if(!cv) return;
+  var ctx=cv.getContext('2d'), imgs=[], loaded=0, cur=0, target=0, track=document.querySelector('.tour-track');
+  var caps=document.querySelectorAll('#tourCap .tc'), bar=document.getElementById('tourBar'), hint=document.getElementById('tourHint');
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function src(i){ return (window.__TOUR_FRAMES&&window.__TOUR_FRAMES[i])||('f'+String(i+1).padStart(3,'0')+'.webp'); }
+  function draw(f){
+    var im=imgs[Math.max(0,Math.min(N-1,Math.round(f)))]; if(!im||!im.complete||!im.naturalWidth) return;
+    var w=cv.clientWidth*(window.devicePixelRatio>1?1.5:1), h=cv.clientHeight*(window.devicePixelRatio>1?1.5:1);
+    if(cv.width!==Math.round(w)||cv.height!==Math.round(h)){cv.width=Math.round(w);cv.height=Math.round(h);}
+    var r=Math.max(cv.width/im.naturalWidth,cv.height/im.naturalHeight), dw=im.naturalWidth*r, dh=im.naturalHeight*r;
+    ctx.drawImage(im,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
+  }
+  function progress(){
+    var rect=track.getBoundingClientRect(), total=track.offsetHeight-window.innerHeight;
+    var p=total>0?Math.min(1,Math.max(0,-rect.top/total)):0; return p;
+  }
+  function tick(){
+    var p=progress(); target=p*(N-1); cur+=(target-cur)*0.18; if(Math.abs(target-cur)<0.01)cur=target;
+    draw(cur);
+    var k=p<0.34?0:(p<0.68?1:2); for(var i=0;i<caps.length;i++)caps[i].classList.toggle('on',i===k);
+    if(bar)bar.style.width=(p*100)+'%'; if(hint)hint.style.opacity=p>0.04?0:1;
+    requestAnimationFrame(tick);
+  }
+  for(var i=0;i<N;i++){var im=new Image(); im.decoding='async'; im.onload=function(){loaded++; if(loaded===1)draw(0);}; im.src=src(i); imgs.push(im);}
+  if(reduce){ draw(0); } else requestAnimationFrame(tick);
+  window.addEventListener('resize',function(){draw(cur)});
+})();
+</script></body>
 <script>var __tunnel={setStyle:function(el,n,v){el.style.setProperty(n,v)},setAttr:function(el,n,v){el.setAttribute(n,v)}};
-document.querySelectorAll('#scene .cube').forEach(function(e){e.remove()});
 
 (function () {
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
