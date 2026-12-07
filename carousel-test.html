@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>[Carousel test] مصاعد التوفيق</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#150829;--bg2:#1e0a3d;--bg3:#2a1152;--violet:#8b5cf6;--violet-l:#c9a7ff;--violet-xl:#e6d9ff;--gold:#e8b84b;--gold-l:#f5d67b;--ink:#f4efff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Cairo,system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh;padding:clamp(10px,2.6vmin,26px);display:grid}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stage{position:relative;overflow:hidden;min-height:calc(100dvh - 2*clamp(10px,2.6vmin,26px));border-radius:clamp(18px,4.5vmin,34px);border:1px solid rgba(201,167,255,.16);
+background:radial-gradient(70% 55% at 30% 78%,rgba(139,92,246,.30),transparent 70%),radial-gradient(50% 40% at 80% 10%,rgba(232,184,75,.08),transparent 70%),linear-gradient(180deg,#1a0a36,#0f0620)}
+.head{position:absolute;inset-block-start:clamp(18px,4vw,34px);inset-inline-start:clamp(18px,4vw,34px);z-index:3;max-inline-size:80%}
+.head h1{margin:0;font-size:clamp(1.3rem,3.2vw,1.9rem);font-weight:800}
+.head p{margin:.3em 0 0;font-size:.9rem;color:rgba(230,217,255,.65)}
+/* decks */
+.decks{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(8px,5vw,70px);padding:90px 14px 24px;transition:opacity .45s,transform .45s}
+.decks[hidden],.viewer[hidden]{display:none}
+.deck{all:unset;box-sizing:border-box;position:relative;flex:1 1 0;max-inline-size:340px;min-inline-size:0;cursor:pointer;display:grid;gap:12px;text-align:start}
+.deck:focus-visible{outline:2px solid var(--violet-xl);outline-offset:6px;border-radius:16px}
+.pile{position:relative;aspect-ratio:4/3.2;perspective:900px}
+.pile .layer{position:absolute;inset:14% 8% 14%;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-14deg) translateZ(calc(var(--i)*-9px));transform-origin:50% 60%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.deck:hover .layer,.deck:focus-visible .layer{transform:rotateX(52deg) rotateZ(-10deg) translateZ(calc(var(--i)*-26px)) translateY(calc(var(--i)*-4px))}
+.deck-meta{display:flex;align-items:end;justify-content:space-between;gap:10px}
+.deck-meta b{display:block;font-size:clamp(1rem,2.4vw,1.25rem);font-weight:800}
+.deck-meta small{color:rgba(230,217,255,.6);font-size:.8rem}
+.go{flex:none;inline-size:34px;block-size:34px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(230,217,255,.35);background:rgba(255,255,255,.06)}
+.go svg{inline-size:15px;block-size:15px}
+/* glass frame */
+.glass{position:relative;padding:4px;border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(201,167,255,.4) 35%,rgba(255,255,255,.18) 62%,rgba(245,214,123,.7));box-shadow:0 18px 40px -14px rgba(0,0,0,.75),inset 0 1px 1px rgba(255,255,255,.8)}
+.glass img{display:block;inline-size:100%;block-size:100%;object-fit:cover;border-radius:16px;box-shadow:0 0 0 1px rgba(21,8,41,.5);user-select:none;-webkit-user-drag:none;pointer-events:none}
+.layer .glass{inline-size:100%;block-size:100%;aspect-ratio:4/3}
+/* viewer */
+.viewer{position:absolute;inset:0;animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:scale(.97)}}
+.back{position:absolute;z-index:4;inset-block-start:clamp(14px,3vw,26px);inset-inline-end:clamp(14px,3vw,26px);display:flex;align-items:center;gap:8px;padding:.55em 1.1em;border-radius:99px;background:rgba(21,8,41,.45);border:1px solid rgba(230,217,255,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:.85rem;font-weight:600}
+.back svg{inline-size:15px;block-size:15px}
+.ring{position:absolute;inset:0 0 120px;perspective:1300px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ring.drag{cursor:grabbing}
+.card{position:absolute;inset-block-start:50%;inset-inline-start:50%;margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);inline-size:var(--w);block-size:var(--h);will-change:transform}
+html[dir=rtl] .card{margin:calc(var(--h)/-2) calc(var(--w)/-2) 0 0}
+.card .glass{inline-size:100%;block-size:100%;border-radius:calc(var(--w)*.055)}
+.card .shade{position:absolute;inset:0;border-radius:inherit;background:#0f0620;pointer-events:none}
+.bar{position:absolute;z-index:4;inset-inline:clamp(16px,4vw,34px);inset-block-end:clamp(16px,3vw,28px);display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.cap h2{margin:0;font-size:clamp(1.2rem,3vw,1.7rem);font-weight:800}
+.cap p{margin:.2em 0 0;font-size:.85rem;color:rgba(230,217,255,.7)}
+.pill{display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:99px;border:1.5px solid rgba(230,217,255,.45);background:rgba(42,17,82,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
+.pill button{all:unset;box-sizing:border-box;inline-size:38px;block-size:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.pill button:focus-visible{outline:2px solid var(--violet-xl)}
+.pill button:hover{background:rgba(255,255,255,.12)}
+.pill svg{inline-size:18px;block-size:18px}
+.pill .cnt{min-inline-size:54px;text-align:center;font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums}
+.pill .sep{inline-size:1px;block-size:22px;background:rgba(230,217,255,.35);margin-inline:4px}
+.pill .play{color:#241203;background:var(--gold)}
+.pill .play:hover{background:var(--gold-l)}
+.dots{position:absolute;inset-inline:0;inset-block-end:112px;display:flex;justify-content:center;gap:6px;z-index:3;pointer-events:none}
+.dots i{inline-size:6px;block-size:6px;border-radius:50%;background:rgba(230,217,255,.3);transition:.3s}
+.dots i.on{background:var(--gold);inline-size:18px;border-radius:4px}
+@media (max-width:640px){.decks{flex-direction:column;gap:6px;padding-top:110px}.deck{max-inline-size:300px;flex:none;inline-size:100%}.pile{aspect-ratio:4/2.3}.ring{inset:0 0 150px}.dots{inset-block-end:142px}.bar{flex-direction:column;align-items:stretch}.pill{justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){.viewer{animation:none}.layer{transition:none}}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+<div class="head"><h1>معارض مصاعد التوفيق</h1><p>مرّر فوق المجموعة أو اضغط للتشغيل.</p></div>
+<div class="decks" id="decks"></div>
+<section class="viewer" id="viewer" hidden aria-label="عارض الصور" aria-roledescription="carousel">
+  <button class="back" id="back" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>العودة للمجموعات</button>
+  <div class="ring" id="ring"></div>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <div class="bar">
+    <div class="cap" aria-live="polite"><h2 id="dt"></h2><p id="st"></p></div>
+    <div class="pill" role="group" aria-label="التحكم">
+      <button type="button" id="prev" aria-label="السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" transform="matrix(-1 0 0 1 24 0)"/></svg></button>
+      <span class="cnt" id="cnt"></span>
+      <button type="button" id="next" aria-label="التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+      <span class="sep"></span>
+      <button type="button" id="play" class="play" aria-label="إيقاف التشغيل"></button>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+/* Glass circle carousel: rebuilt from scratch as plain JS (inspired by a 21st.dev liquid-glass circle carousel) */
+var decks=[
+ {t:'مشاريعنا',s:'خمسة أعمال منفّذة',items:[['proj_f8a9b073.webp','برج سكني بإطلالة نهرية','سكني'],['proj_6935ca47.webp','لوبي فندق بمصعد بانورامي','فندقي'],['proj_3b69da32.webp','مصعد خدمة لمستشفى','مستشفيات'],['hero_cff8f7c6.webp','مدخل مصعد بتشطيب ذهبي','تشطيبات فاخرة'],['bg_73176557.webp','ممر مصاعد فاخر','لوبي']]},
+ {t:'خدماتنا',s:'خمس خدمات',items:[['icon_dbd408f9.webp','مصاعد الركاب','ركاب'],['icon_1b8ecf5f.webp','مصاعد بانوراما','زجاجي'],['icon_3d4249ef.webp','مصاعد البضائع','أحمال ثقيلة'],['icon_c883c728.webp','مصاعد المستشفيات','نقل الأسرّة'],['icon_0497204a.webp','تحديث لوحات التحكم','تحديث']]}
+];
+var $=function(i){return document.getElementById(i);},reduce=matchMedia('(prefers-reduced-motion: reduce)');
+var nf=new Intl.NumberFormat('ar-EG');
+var ARR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 7 7 17"/><path d="M7 7h10M7 7v10"/></svg>';
+function img(src,alt,eager){return '<div class="glass"><img src="'+src+'" alt="'+(alt||'')+'" width="400" height="300" decoding="async"'+(eager?'':' loading="lazy"')+' draggable="false"></div>';}
+$('decks').innerHTML=decks.map(function(d,k){
+  var layers=d.items.slice(0,3).map(function(it,i){return '<div class="layer" style="--i:'+i+';z-index:'+(9-i)+'">'+img(it[0],'',i===0)+'</div>';}).join('');
+  return '<button class="deck" type="button" data-k="'+k+'" aria-label="'+d.t+' - تشغيل"><div class="pile">'+layers+'</div><div class="deck-meta"><span><b>'+d.t+'</b><small>'+d.s+'</small></span><span class="go">'+ARR+'</span></div></button>';}).join('');
+var deck=null,items=[],n=0,pos=0,target=0,raf=0,playing=false,timer=0,W=300;
+var ring=$('ring');
+function build(k){
+  deck=decks[k];items=deck.items;n=items.length;
+  ring.innerHTML=items.map(function(it,i){return '<div class="card" data-i="'+i+'">'+img(it[0],it[1],true)+'<span class="shade"></span></div>';}).join('');
+  $('dots').innerHTML=items.map(function(){return '<i></i>';}).join('');
+  size();pos=target=0;render();caption();
+}
+function size(){var w=ring.clientWidth,h=ring.clientHeight;W=Math.max(200,Math.min(w*(w<640?.7:.46),h*1.15,460));ring.style.setProperty('--w',W+'px');ring.style.setProperty('--h',(W*.75)+'px');}
+function render(){
+  var cards=ring.children,R=W*.78,step=360/n;
+  for(var i=0;i<cards.length;i++){
+    var d=(((i-pos)%n)+n+n/2)%n-n/2; /* -n/2..n/2, 0 is in front */
+    var a=d*step*Math.PI/180,ad=Math.abs(d);
+    var x=-Math.sin(a)*R*(1-.04*ad),z=(Math.cos(a)-1)*R*.9,ry=-d*step*.3;
+    var op=Math.max(0,Math.min(1,1-(ad-1.9)/.6));
+    var c=cards[i];
+    c.style.transform='translate3d('+x.toFixed(1)+'px,'+(-Math.abs(Math.sin(a))*W*.02).toFixed(1)+'px,'+z.toFixed(1)+'px) rotateY('+ry.toFixed(1)+'deg)';
+    c.style.opacity=op.toFixed(2);c.style.zIndex=String(100-Math.round(ad*10));
+    c.lastChild.style.opacity=Math.min(.7,ad*.32).toFixed(2);
+  }
+}
+function cur(){return ((Math.round(pos)%n)+n)%n;}
+function caption(){var i=cur(),it=items[i];$('dt').textContent=deck.t;$('st').textContent=it[1]+' / '+it[2];$('cnt').textContent=nf.format(i+1)+' / '+nf.format(n);
+  [].forEach.call($('dots').children,function(e,j){e.className=j===i?'on':'';});
+  [].forEach.call(ring.children,function(c,j){c.setAttribute('aria-hidden',j===i?'false':'true');});}
+function go(to){cancelAnimationFrame(raf);target=to;
+  if(reduce.matches){pos=to;render();caption();return;}
+  var from=pos,t0=performance.now(),dur=650;
+  (function f(now){var t=Math.min(1,(now-t0)/dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;pos=from+(to-from)*e;render();caption();if(t<1)raf=requestAnimationFrame(f);})(t0);}
+function step(dir){go(Math.round(target)+dir);}
+/* RTL: "next" brings the following card in from the left, so the ring turns to the right */
+$('next').onclick=function(){step(1);restart();};
+$('prev').onclick=function(){step(-1);restart();};
+var PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" transform="matrix(-1 0 0 1 28 0)"/></svg>',PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+function setPlay(p){playing=p;$('play').innerHTML=p?PAUSE:PLAY;$('play').setAttribute('aria-label',p?'إيقاف التشغيل':'تشغيل');clearInterval(timer);if(p)timer=setInterval(function(){if(!document.hidden&&!dragging)step(1);},3200);}
+function restart(){if(playing)setPlay(true);}
+$('play').onclick=function(){setPlay(!playing);};
+/* open / close */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.deck');if(!b)return;
+  $('decks').hidden=true;$('viewer').hidden=false;document.querySelector('.head').hidden=true;build(+b.dataset.k);setPlay(!reduce.matches);$('next').focus({preventScroll:true});});
+function close(){setPlay(false);cancelAnimationFrame(raf);$('viewer').hidden=true;$('decks').hidden=false;document.querySelector('.head').hidden=false;}
+$('back').onclick=close;
+/* touch + mouse swipe: swiping right shows the next card in RTL */
+var dragging=false,sx=0,p0=0,lastX=0,lastT=0,vel=0;
+ring.addEventListener('pointerdown',function(e){if(e.button>0)return;dragging=true;sx=lastX=e.clientX;p0=pos;lastT=performance.now();vel=0;cancelAnimationFrame(raf);ring.classList.add('drag');ring.setPointerCapture(e.pointerId);});
+ring.addEventListener('pointermove',function(e){if(!dragging)return;var now=performance.now();pos=p0+(e.clientX-sx)/(W*.62);vel=(e.clientX-lastX)/Math.max(1,now-lastT);lastX=e.clientX;lastT=now;render();});
+function end(){if(!dragging)return;dragging=false;ring.classList.remove('drag');var to=Math.round(pos+Math.max(-.6,Math.min(.6,vel*.4)));if(to===Math.round(p0)&&Math.abs(pos-p0)>.12)to=Math.round(p0)+(pos>p0?1:-1);go(to);restart();}
+ring.addEventListener('pointerup',end);ring.addEventListener('pointercancel',end);
+ring.addEventListener('wheel',function(e){var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:0;if(!d)return;e.preventDefault();step(d<0?1:-1);},{passive:false});
+document.addEventListener('keydown',function(e){if($('viewer').hidden)return;
+  if(e.key==='ArrowLeft'){step(1);restart();}else if(e.key==='ArrowRight'){step(-1);restart();}else if(e.key==='Escape')close();});
+addEventListener('resize',function(){if(!$('viewer').hidden){size();render();}});
+})();
+</script>
+</body>
+</html>
